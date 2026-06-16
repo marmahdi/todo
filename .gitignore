@@ -1,0 +1,13 @@
+# Secrets — never commit
+.env
+
+# Go
+backend/vendor/
+*.exe
+
+# Node / React
+frontend/node_modules/
+frontend/build/
+
+# Docker
+postgres_data/
