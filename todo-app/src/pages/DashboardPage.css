@@ -1,0 +1,281 @@
+.dashboard-greeting {
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+.dashboard-greeting span {
+  background: linear-gradient(90deg, #fff, #8fb8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ─────────────────────────────
+   GRID FIX (you had mismatch)
+───────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+/* ─────────────────────────────
+   TRACK CARD (NEW DESIGN)
+───────────────────────────── */
+.stat-track {
+  position: relative;
+  padding: 22px;
+  border-radius: 16px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(19, 28, 54, 0.75),
+    rgba(10, 16, 32, 0.85)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+
+  overflow: hidden;
+
+  transition: transform 0.25s ease, box-shadow 0.3s ease;
+}
+
+/* glow aura */
+.stat-track::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    circle,
+    rgba(47, 123, 255, 0.25),
+    transparent 60%
+  );
+  opacity: 0.7;
+  animation: floatGlow 6s ease-in-out infinite;
+}
+
+/* moving shimmer line */
+.stat-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: shimmerMove 4s linear infinite;
+}
+
+.stat-track:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 18px 50px -25px rgba(47, 123, 255, 0.5);
+}
+
+/* header */
+.stat-track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ─────────────────────────────
+   TRACK BAR (main visual)
+───────────────────────────── */
+.stat-track-bar {
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+
+  position: relative;
+  z-index: 2;
+}
+
+/* fill */
+.stat-track-fill {
+  height: 100%;
+  border-radius: 999px;
+  position: relative;
+  min-width: 6px;
+  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  box-shadow: 0 0 18px rgba(47, 123, 255, 0.4);
+}
+
+/* moving light inside bar */
+.stat-track-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: innerGlow 2.5s linear infinite;
+}
+
+/* ─────────────────────────────
+   ANIMATIONS
+───────────────────────────── */
+@keyframes shimmerMove {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes floatGlow {
+  0%, 100% { transform: translate(0,0); opacity: 0.5; }
+  50% { transform: translate(20px, -10px); opacity: 0.8; }
+}
+
+@keyframes innerGlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ─────────────────────────────
+   UPCOMING SECTION (NEW DESIGN)
+───────────────────────────── */
+
+.upcoming-section {
+  margin-top: 10px;
+}
+
+.section-title {
+  font-size: 18px;
+  margin-bottom: 14px;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+/* grid instead of list */
+.upcoming-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+/* task card */
+.upcoming-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 16px 18px;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(19, 28, 54, 0.65),
+    rgba(10, 16, 32, 0.85)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+
+  position: relative;
+  overflow: hidden;
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* hover lift */
+.upcoming-card:hover {
+  transform: translateX(6px);
+  box-shadow: 0 18px 40px -25px rgba(47, 123, 255, 0.35);
+}
+
+/* subtle glow layer */
+.upcoming-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at left,
+    rgba(47, 123, 255, 0.18),
+    transparent 60%
+  );
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* LEFT SIDE */
+.upcoming-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 15px;
+}
+
+.upcoming-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* deadline pill feel */
+.upcoming-deadline {
+  font-size: 13px;
+  color: var(--text-dim);
+  opacity: 0.9;
+}
+
+/* RIGHT SIDE */
+.upcoming-right {
+  display: flex;
+  align-items: center;
+}
+
+/* ─────────────────────────────
+   PRIORITY ACCENTS
+───────────────────────────── */
+
+.priority-high::after,
+.priority-medium::after,
+.priority-low::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 14px 0 0 14px;
+}
+
+/* colors */
+.priority-high::after {
+  background: linear-gradient(180deg, #ff4d6d, #ff7a7a);
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.4);
+}
+
+.priority-medium::after {
+  background: linear-gradient(180deg, #ffb020, #ffd36a);
+  box-shadow: 0 0 18px rgba(255, 176, 32, 0.35);
+}
+
+.priority-low::after {
+  background: linear-gradient(180deg, #4cc9f0, #7bdff2);
+  box-shadow: 0 0 18px rgba(76, 201, 240, 0.35);
+}
+

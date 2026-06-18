@@ -1,92 +1,50 @@
+// /todo-app/src/App.js
 import React, { useState } from 'react';
-import './App.css';
+import './styles/design-system.css';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import AppShell from './components/AppShell';
+import { isLoggedIn, logout } from './api/client';
 
+// 'landing' | 'login' | 'register' | 'app'
 function App() {
-  const [todos, setTodos] = useState([]);
-  const [input, setInput] = useState('');
-  const [editId, setEditId] = useState(null);
-  const [editText, setEditText] = useState('');
+  const [view, setView] = useState(isLoggedIn() ? 'app' : 'landing');
+  const [user, setUser] = useState(() => {
+    return JSON.parse(localStorage.getItem("user"));
+  });
 
-  // Add Task
-  const addTodo = (e) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-    const newTodo = { id: Date.now(), text: input, completed: false };
-    setTodos([...todos, newTodo]);
-    setInput('');
-  };
+  function handleLogin(loggedInUser) {
+    setUser(loggedInUser);
+    setView('app');
+  }
 
-  // Delete Task
-  const deleteTodo = (id) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
-  };
+  function handleLogout() {
+    logout();
+    setUser(null);
+    setView('landing');
+  }
 
-  // Toggle Completion
-  const toggleTodo = (id) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
-      )
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        onGetStarted={() => setView('login')}
+        onLearnMore={() => {
+          document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
     );
-  };
+  }
 
-  // Save Edited Task
-  const saveEdit = (id) => {
-    setTodos(
-      todos.map((todo) => (todo.id === id ? { ...todo, text: editText } : todo))
-    );
-    setEditId(null);
-  };
+  if (view === 'login') {
+    return <LoginPage onLogin={handleLogin} onGoToRegister={() => setView('register')} />;
+  }
 
-  return (
-    <div className="container">
-      <h2>My To-Do List</h2>
-      
-      <form onSubmit={addTodo} className="input-group">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Add a new task..."
-        />
-        <button type="submit">Add</button>
-      </form>
+  if (view === 'register') {
+    return <RegisterPage onLogin={handleLogin} onGoToLogin={() => setView('login')} />;
+  }
 
-      <ul className="todo-list">
-        {todos.map((todo) => (
-          <li key={todo.id} className={`todo-item ${todo.completed ? 'completed' : ''}`}>
-            {editId === todo.id ? (
-              <input
-                type="text"
-                value={editText}
-                onChange={(e) => setEditText(e.target.value)}
-                className="edit-input"
-              />
-            ) : (
-              <span onClick={() => toggleTodo(todo.id)}>{todo.text}</span>
-            )}
-
-            <div className="actions">
-              {editId === todo.id ? (
-                <button className="save-btn" onClick={() => saveEdit(todo.id)}>Save</button>
-              ) : (
-                <button
-                  className="edit-btn"
-                  onClick={() => {
-                    setEditId(todo.id);
-                    setEditText(todo.text);
-                  }}
-                >
-                  Edit
-                </button>
-              )}
-              <button className="delete-btn" onClick={() => deleteTodo(todo.id)}>Delete</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <AppShell user={user} onLogout={handleLogout} />;
 }
 
 export default App;

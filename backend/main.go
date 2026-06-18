@@ -1,3 +1,4 @@
+///backend/main.go
 package main
 
 import (
@@ -5,7 +6,9 @@ import (
 	"log"
 	"os"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 
 	"todo-backend/database"
 	"todo-backend/handlers"
@@ -13,36 +16,49 @@ import (
 )
 
 func main() {
-	// ── Connect to database ───────────────────────────────────────────────────
+	if err := godotenv.Load("../.env"); err != nil {
+		log.Println("No .env file found")
+	}
+
 	if err := database.Connect(); err != nil {
 		log.Fatalf("database connection failed: %v", err)
 	}
-	fmt.Println("✓ Connected to database")
+	fmt.Println("Connected to database")
 
-	// ── Router ────────────────────────────────────────────────────────────────
-	r := gin.Default()
+	r := gin.Default() //Gin is HTTP web framework is primarily used to build REST APIs
 
-	// Public routes — no token needed
+	r.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{"http://localhost:3000", "http://frontend"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		AllowCredentials: true,
+	}))
+
 	public := r.Group("/api")
 	{
 		public.POST("/register", handlers.Register)
 		public.POST("/login", handlers.Login)
 	}
 
-	// Protected routes — RequireAuth middleware validates JWT before each handler
 	protected := r.Group("/api").Use(middleware.RequireAuth)
 	{
-		// Todo routes will be added here in the next step
-		_ = protected // prevents "declared and not used" error until todos are added
+		protected.GET("/tasks", handlers.GetTasks)
+		protected.GET("/tasks/upcoming", handlers.GetUpcomingTasks)
+		protected.GET("/tasks/stats", handlers.GetTaskStats)
+		protected.POST("/tasks", handlers.CreateTask)
+		protected.PUT("/tasks/:id", handlers.UpdateTask)
+		protected.DELETE("/tasks/:id", handlers.DeleteTask)
+
+		protected.GET("/projects", handlers.GetProjects)
+		protected.POST("/projects", handlers.CreateProject)
+		protected.DELETE("/projects/:id", handlers.DeleteProject)
 	}
 
-	// ── Start server ──────────────────────────────────────────────────────────
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
-
-	fmt.Printf("✓ Server running on port %s\n", port)
+	fmt.Printf("Server running on :%s\n", port)
 	if err := r.Run(":" + port); err != nil {
 		log.Fatalf("server failed: %v", err)
 	}

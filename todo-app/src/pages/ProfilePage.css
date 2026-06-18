@@ -1,0 +1,26 @@
+.profile-sections { display: flex; flex-direction: column; gap: 18px; }
+.profile-card {
+  display: flex; align-items: center; gap: 22px;
+}
+.profile-avatar-lg {
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--grad-brand);
+  display: grid; place-items: center;
+  font-size: 32px; font-weight: 700; color: #fff; font-family: var(--font-display);
+  box-shadow: 0 0 0 4px rgba(47,123,255,0.18), var(--shadow-glow);
+  animation: float-y 5s ease-in-out infinite;
+}
+.profile-email { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+.profile-joined { color: var(--text-mute); font-size: 13px; margin: 0; }
+
+.profile-section-title {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-mute); margin-bottom: 12px;
+}
+.profile-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.profile-row:last-child { border-bottom: 0; }
+.profile-row-label { color: var(--text-dim); font-size: 14px; }
+.profile-row-value { color: var(--text); font-weight: 500; }

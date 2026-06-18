@@ -1,6 +1,8 @@
+// /backend/middleware/auth.go
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -9,12 +11,6 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// RequireAuth is a Gin middleware that:
-// 1. Reads the Authorization header
-// 2. Validates the JWT
-// 3. Puts the user_id into the request context so handlers can use it
-//
-// Usage:  protected := r.Group("/").Use(middleware.RequireAuth)
 func RequireAuth(c *gin.Context) {
 	authHeader := c.GetHeader("Authorization")
 	if authHeader == "" {
@@ -22,18 +18,13 @@ func RequireAuth(c *gin.Context) {
 		return
 	}
 
-	// Header format: "Bearer <token>"
 	parts := strings.SplitN(authHeader, " ", 2)
 	if len(parts) != 2 || parts[0] != "Bearer" {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "authorization header format must be Bearer {token}"})
 		return
 	}
 
-	tokenStr := parts[1]
-
-	// Parse and validate the token
-	token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
-		// Verify the signing method is what we expect
+	token, err := jwt.Parse(parts[1], func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, jwt.ErrSignatureInvalid
 		}
@@ -45,21 +36,20 @@ func RequireAuth(c *gin.Context) {
 		return
 	}
 
-	// Extract the user_id claim and store it in the context
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid token claims"})
 		return
 	}
 
-	userID, ok := claims["user_id"].(float64) // JWT numbers decode as float64
+	userID, ok := claims["user_id"].(float64)
 	if !ok {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid token claims"})
 		return
 	}
 
-	// Store as int so handlers can do: userID := c.GetInt("user_id")
 	c.Set("user_id", int(userID))
-
-	c.Next() // continue to the actual handler
+	c.Next()
+	fmt.Println("CLAIMS:", claims)
+	fmt.Println("USER_ID:", userID)
 }
